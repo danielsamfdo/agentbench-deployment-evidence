@@ -13,6 +13,7 @@ All numbers in the paper come from JSONL traces in `traces/`.
 - `traces/` — raw run logs (the evidence; exactly the N=10 paper traces)
 - `paper/` — manuscript (`main.tex`, archival source), reading PDF, tables
 - `records.jsonl`, `tables.json`, `run_meta.json` — scored records + run provenance
+- `MEMORY.md` — compressed project history (how this was built, what's frozen)
 
 ## Regimes
 1. **benchmark** — official tasks, clean tools, generous step budgets.
