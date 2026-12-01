@@ -1,0 +1,9 @@
+# Pinned runtime for the N=10 study.
+# Model weights are NOT in this repo: download Qwen3-8B Q4_K_M GGUF
+# (Qwen/Qwen3-8B-GGUF) into your Hugging Face hub cache; exps/config.py
+# points at the standard cache location by default (override with
+# MASYS_MODEL_GLOB).
+tau_bench==0.1.0
+llama-cpp-python==0.3.38
+# Paper PDF generation only (paper/make_pdf.py):
+fpdf2==2.7.9

@@ -1,0 +1,32 @@
+{
+ "model": "/Users/tn_family/.cache/huggingface/hub/models--Qwen--Qwen3-8B-GGUF/snapshots/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+ "suites": {
+  "retail": {
+   "split": "test",
+   "bench_ids": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "stress_ids": [
+    0,
+    1
+   ]
+  },
+  "airline": {
+   "split": "test",
+   "bench_ids": [
+    0,
+    1
+   ],
+   "stress_ids": []
+  }
+ },
+ "bench_turns": 12,
+ "stress_turns": 9,
+ "p_fail": 0.15,
+ "latency_ms": 800,
+ "seed_base": 20261130,
+ "started": "2026-11-30T19:49:51"
+}
