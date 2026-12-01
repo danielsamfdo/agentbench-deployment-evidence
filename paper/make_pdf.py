@@ -5,11 +5,9 @@ No LaTeX toolchain exists on this machine, so this script produces the
 publishable reading PDF with fpdf2. main.tex remains the archival source;
 every number below is copied from tables.json / the scored traces.
 """
-import os
-
 from fpdf import FPDF
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "paper.pdf")
+OUT = "/Users/tn_family/paper-work/paper.pdf"
 
 
 def S(t: str) -> str:
@@ -151,6 +149,12 @@ pdf.multi_cell(0, 8, "From Agent Benchmarks to Deployment Evidence:\n"
 pdf.ln(2)
 pdf.set_font("Helvetica", "", 12)
 pdf.cell(0, 7, "Daniel Sam Pete Thiyagu", align="C", new_x="LMARGIN", new_y="NEXT")
+pdf.set_font("Helvetica", "", 10)
+pdf.set_text_color(0, 0, 180)
+pdf.cell(0, 6, "Code and data: https://github.com/danielsamfdo/agentbench-deployment-evidence",
+         align="C", new_x="LMARGIN", new_y="NEXT",
+         link="https://github.com/danielsamfdo/agentbench-deployment-evidence")
+pdf.set_text_color(0, 0, 0)
 pdf.ln(3)
 
 pdf.h1("Abstract")
@@ -202,6 +206,7 @@ pdf.para("Our contributions are: (1) an open three-role multi-agent system with 
          "four-class failure taxonomy and documented detection rules; and (3) a "
          "record-and-replay protocol for agent traffic with a fidelity comparison "
          "against the stressed runs. All code, traces, seeds, and configs are released "
+         "at https://github.com/danielsamfdo/agentbench-deployment-evidence "
          "so another team can replicate the study exactly (Section 4).")
 
 pdf.h1("2  Background and Related Work")
@@ -433,7 +438,8 @@ pdf.para("Benchmarks remain essential for initial evaluation, but they are insuf
          "cannot. We urge the community to pair every agent-benchmark claim with stress "
          "metrics and replay-based evaluation, and we release the full apparatus to do so.")
 pdf.h2("Reproducibility statement")
-pdf.para("We release the multi-agent system (masys/), benchmark adapters (bench/), stress "
+pdf.para("Code and data are at https://github.com/danielsamfdo/agentbench-deployment-evidence. "
+         "We release the multi-agent system (masys/), benchmark adapters (bench/), stress "
          "and replay harness (stress/), experiment configs and runner (exps/, seeds "
          "fixed), the scoring script (analysis/score.py), and all N=10 JSONL traces "
          "(traces/). Pinned versions: tau_bench 0.1.0, llama-cpp-python 0.3.38, "
