@@ -1,0 +1,314 @@
+% PAKDD 2027 full-paper draft — expansion of the AAAI-27 Bridge B2 paper.
+% Track: Special Track on Large Language Models and Agentic AI (primary).
+% Format: Springer LNCS, double-blind (ANONYMIZED — no author names, no
+% affiliations; restore for camera-ready only). Page limit: 12 pages
+% INCLUDING references and appendices. Abstract must be <= 200 words
+% (this draft: 192 words).
+% Compile with the Springer LNCS template (llncs.cls) — not included here.
+% All numbers are from the Bridge B2 paper (OpenReview Submission #37)
+% unless marked [X]. NOTHING in this draft is invented: every [X] is a gap
+% the author must fill (see pakdd-expansion-plan-2026-12-01.md).
+\documentclass[runningheads]{llncs}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\title{From Agent Benchmarks to Deployment Evidence: A Reproducible Small-Scale Study with an Open Multi-Agent System}
+\titlerunning{From Agent Benchmarks to Deployment Evidence}
+% ANONYMIZED FOR DOUBLE-BLIND REVIEW — restore author block for camera-ready.
+\author{Anonymous Author(s)}
+\authorrunning{Anonymous Author(s)}
+\institute{Anonymous Institution(s)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Benchmark scores for multi-agent LLM systems often do not predict their behaviour under deployment-like conditions. We present a same-system, two-regime evaluation of an open three-role multi-agent system (planner, executor, critic) running a local 8B model on tau-bench retail and airline tasks, extended with ablations and a larger task set. On N=10 tasks, pooled benchmark success is 16.7\% (1/6) versus 0\% (0/2) under a stress regime with seeded transient tool failures, added latency, and a tighter turn budget --- a gap of 16.7 percentage points, 25.0 points within retail. All seven benchmark and stress failures share one primary label, cascading retries, under a documented failure taxonomy of four modes plus a residual class; the critic returns FIX on all ten episodes, including the one success, a precision of 90\% with 0\% specificity that marks an uncalibrated reviewer. Replaying logged stress traffic in a sandbox reproduces stress outcomes with 2/2 reward agreement at a mean of 645 tokens and 334.4~s per task, though failure labels diverge, showing outcome fidelity without mechanism fidelity. [X: larger-N and ablation results.] We release the system, traces, and scoring code [X: repo URL] so the study replicates exactly.
+\keywords{multi-agent systems \and LLM evaluation \and agent benchmarks \and deployment \and production monitoring \and record-and-replay evaluation}
+\end{abstract}
+
+\section{Introduction}
+Multi-agent large language model (LLM) systems are moving from demonstrations to production in software engineering, customer operations, and decision support. Yet evaluation remains benchmark-centric: systems are ranked on curated suites such as SWE-bench~\cite{swebench}, AgentBench~\cite{agentbench}, WebArena~\cite{webarena}, tau-bench~\cite{taubench}, and GAIA~\cite{gaia}, and those scores are implicitly treated as forecasts of deployed performance. Benchmarks and production differ in ways that matter. Benchmarks use curated tasks, clean and deterministic tools, generous timeouts, and single-shot scoring. Production brings real users with shifting intent, noisy and rate-limited tools, partial failures, strict latency and cost budgets, and long multi-turn sessions in which early mistakes compound. There is no reason to expect a score measured under the former to transfer to the latter.
+
+This paper makes the comparison explicit and replicable without requiring a live deployment. We build an open multi-agent system, evaluate the same snapshot under benchmark and deployment-like (stress) conditions, replay logged stress tasks in a sandbox, and extend the study with ablations and a larger task set. We ask three questions:
+\begin{enumerate}
+\item How large is the benchmark--stress gap for the same system on task success, latency, tokens, and failure rate?
+\item Which failure modes appear under stress, and do benchmarks miss them?
+\item Can replaying logged stress traffic in a sandbox reproduce stress outcomes cheaply enough for routine evaluation?
+\end{enumerate}
+
+Our contributions are: (1) an open three-role multi-agent system with full JSONL tracing evaluated on public benchmark subsets; (2) a same-system, two-regime measurement of the benchmark--stress gap with an operational failure taxonomy and documented detection rules; (3) a record-and-replay protocol for agent traffic with a fidelity comparison against the stressed runs; and (4) ablation and larger-sample evidence that separates the contributions of fault injection, turn-budget tightening, the critic, and the user side to the observed gap [X: results in Sections 5.6--5.7].
+
+\textbf{Relation to the earlier version.} An earlier non-archival version of this study appeared as a Bridge paper~\cite{bridge2026}. The present paper extends it substantially: a larger task set (Section 5.7), controlled ablations isolating each stress ingredient (Section 5.6), a reviewer-calibration analysis of the critic (Section 5.4), a fuller related-work treatment (Section 2), and prompt and protocol details in Appendix~B. The Bridge version is non-archival and the extension is cited here in the third person, as required for double-blind review.
+
+The remainder of the paper is organized as follows. Section 2 surveys related work. Section 3 describes the system under evaluation. Section 4 defines the benchmark, stress, and replay protocols, the failure taxonomy, the ablation design, and the metrics. Section 5 reports results. Section 6 discusses lessons and implications for data-science agents. Section 7 states limitations, and Section 8 concludes.
+
+\section{Related Work}
+\subsection{Agent benchmarks and evaluation}
+Benchmarks are the default instrument for agent evaluation. SWE-bench~\cite{swebench} scores models on real GitHub issues; AgentBench~\cite{agentbench} covers multi-turn tool use across environments; WebArena~\cite{webarena} tests web agents in realistic sites; tau-bench~\cite{taubench} evaluates tool--agent--user interaction in retail and airline domains with an official environment reward; GAIA~\cite{gaia} targets general assistant capabilities. [X: add 2--3 further benchmark/evaluation references here — candidates on agent evaluation methodology and benchmark validity; verify each on Semantic Scholar before citing.]
+
+\subsection{Multi-agent systems and orchestration}
+[X: 2--3 references on multi-agent LLM orchestration frameworks and role specialization (planner--executor--critic patterns, ReAct-style tool use, handoff protocols). Verify each before citing.]
+
+\subsection{Failure analysis and robustness of agents}
+[X: 2--3 references on failure taxonomies, error analysis, and robustness/stress testing of LLM agents, including studies of retry loops and cascading errors. Verify each before citing.]
+
+\subsection{LLM-as-a-judge and reviewer calibration}
+[X: 2--3 references on LLM-as-a-judge, self-critique, and reviewer calibration (precision/recall of automated reviewers against ground truth). Verify each before citing. This subsection motivates the critic-calibration analysis in Section 5.4.]
+
+\subsection{Record-and-replay and shadow evaluation}
+Record-and-replay and shadow-traffic evaluation are standard practice in backend systems: log real requests, replay them against a new build in a sandbox, and compare outcomes. [X: 2--3 references on record-and-replay, shadow deployments, and traffic replay for ML systems. Verify each before citing.] Our contribution is the application of this discipline to multi-agent LLM systems, including a failure taxonomy and a comparison protocol suited to nondeterministic agents (Section 4.3).
+
+\section{System Under Evaluation}
+Table~\ref{tab:system} summarizes the evaluated system. Three roles interact through strict handoffs with every event traced. A task flows as follows. The planner makes one LLM call producing a numbered 2--6 step plan from the task brief and tool list. The executor runs a ReAct loop with a single strict format (\texttt{Thought:} / \texttt{Action:} / \texttt{Args:}); it must ask the user for identifiers rather than invent them, may not terminate the episode itself (stray \texttt{Final:} outputs are converted to user messages and logged), and talks to the user only through \texttt{respond}. The critic makes one advisory call returning OK/FIX plus a note; the reward always comes from the environment. Tasks range from single-order modification (retail) to multi-constraint rebooking (airline). There are no live users: the user side is simulated (Section 4) and there is no PII.
+
+\begin{table}[t]
+\centering
+\caption{Open multi-agent system under evaluation (shared model for all roles).}
+\label{tab:system}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Aspect & Description \\
+\midrule
+Agents (roles) & 3: planner, executor (ReAct), critic \\
+Models & Qwen3-8B Q4\_K\_M GGUF for all roles; llama-cpp-python 0.3.38, \\
+ & CPU-only, 8 threads, n\_ctx 8192, temp 0.2 (agents) \\
+Tools & 16 retail / 14 airline env tools + respond (user channel) \\
+Orchestration & Strict planner $\rightarrow$ executor $\rightarrow$ critic handoffs; \\
+ & at most 12 turns (benchmark) / 9 turns (stress, replay); \\
+ & no self-termination \\
+Task volume & N=10 study tasks (no live deployment; stress is the proxy) \\
+Observation window & 2026-11-30, single-day local runs (UTC) \\
+Sampling & Fixed disclosed ids (Table~\ref{tab:suites}); no filtering \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Benchmark suites used in this study (official env, tools, and reward; rule-based user side).}
+\label{tab:suites}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Suite & Tasks used & Scoring & Version used \\
+\midrule
+tau-bench retail~\cite{taubench} & test ids 0--3 (of 115) & Official reward & tau\_bench 0.1.0 (pip) \\
+tau-bench airline~\cite{taubench} & test ids 0--1 (of 50) & Official reward & tau\_bench 0.1.0 (pip) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation Method}
+We evaluate the same system snapshot under three regimes with identically defined metrics. All runs are logged as JSONL traces; every number in this paper is computed from those traces by a released scoring script.
+
+\subsection{Benchmark protocol}
+We run the official tau-bench environments for the suites and task ids in Table~\ref{tab:suites} with a budget of 12 executor turns and no other modification, except the user side: instead of the default GPT-4o user we use a deterministic rule-based user that quotes the hidden instruction's goal and IDs exactly, reveals facts only when asked (keyword matching), and ends the episode when the agent signals completion. Rationale: the local 8B model proved unable to play the user role faithfully (observed task inversion, e.g.\ paraphrasing `return X' as `place an order'). Absolute scores are therefore not comparable to published tau-bench numbers; only within-study regime gaps are claimed. An LLM-user path is kept in the code for ablations (Section 4.6).
+
+\subsection{Stress protocol (production proxy)}
+The same suites are rerun on fresh episodes (retail ids 0--1; airline omitted to hold N=10) with deployment-like faults, explicitly labeled a proxy, not production traffic: each tool call fails transiently (HTTP 503, no state change, agent may retry) with $p=0.15$; each tool call sleeps an extra 800~ms to simulate downstream latency; and the turn budget tightens to 9. Faults are seeded per (suite, task) as $20261130 + \mathrm{crc32}(\mathrm{suite{:}task}) \bmod 100000$ for reproducibility. The user channel is never faulted, and grading delegates to the inner environment so faults never touch the reward path.
+
+\subsection{Production-traffic replay}
+Replay closes the loop between the regimes, adapted to logged agent traffic:
+\begin{enumerate}
+\item \textbf{Log.} Every stress task is recorded as a JSONL trace: inputs, tool calls and responses, model version, and outcome.
+\item \textbf{Redact.} Nothing to redact: tasks are synthetic benchmark tasks with no PII or secrets.
+\item \textbf{Sample.} Both stress tasks are replayed (retail ids 0--1, N=2, paired with their stress episodes).
+\item \textbf{Sandbox.} Each replay runs against a fresh environment with a scripted user repeating the stress episode's verbatim utterances and the same fault seed as its stress pair.
+\item \textbf{Compare.} Replay outcomes are scored with the same environment reward; fidelity is reward agreement plus failure-label agreement.
+\item \textbf{Classify.} Replay failures take Table~\ref{tab:taxonomy} labels and the mix is compared to the stress pair.
+\end{enumerate}
+Replay is nondeterministic (model sampling, timing). At this scale we report a single replay run per task; the protocol supports majority vote over $k$ runs for larger replications (Section 5.7, where $k=3$ [X: confirm]).
+
+\subsection{Failure taxonomy}
+Every failed task (reward $< 1$) receives exactly one primary label from Table~\ref{tab:taxonomy}, assigned by documented trace heuristics in fixed precedence order (successful tasks are labeled none). The rules are mechanical and spot-checked by hand; the paper reports them verbatim so a replication can reuse or challenge them.
+
+\begin{table}[t]
+\centering
+\caption{Failure taxonomy with detection rules (first match wins; failures only).}
+\label{tab:taxonomy}
+\begin{tabular}{@{}lp{5.2cm}p{5.2cm}@{}}
+\toprule
+Mode & Definition & Detection rule \\
+\midrule
+Cascading retries & One retry triggers downstream retries, amplifying cost and latency. & Same tool+args re-issued $\geq 2$ times. \\
+Tool misuse & Wrong tool or arguments; ignored tool errors. & $\geq 2$ tool errors (env rejections plus \texttt{Error:} observations in trace). \\
+Coordination breakdown & Agents duplicate, contradict, or block each other. & Critic verdict FIX, or \texttt{transfer\_to\_human\_agents} used. \\
+Context loss & Task-critical state dropped across truncation or handoffs. & History truncation fired $\geq 1$ time. \\
+Other & None of the above. & Residual; reported, never silently dropped. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+Per regime $\times$ suite we report N, task success (\% of tasks with reward $= 1$), mean executor turns, mean agent-side generated tokens (the rule-based user contributes none), mean wall seconds (CPU-local, disclosed as non-transferable), and the failure mix. Inference cost is \$0 throughout (local model); tokens per task are reported instead. The benchmark--stress gap (prediction error) is the absolute difference in task success, in percentage points: $\mathrm{gap} = |\mathrm{success}_{\mathrm{regime}} - \mathrm{success}_{\mathrm{stress}}|$.
+
+\subsection{Ablation design [X: results pending]}
+[X: describe the ablation matrix here once experiments are run. Design: (A) turn budget — stress protocol at 12 turns vs.\ 9 turns on the paired tasks, isolating budget tightening from fault injection; (B) fault-rate sweep — $p \in \{0.05, 0.15, 0.30\}$ on the paired tasks; (C) no-critic — planner $\rightarrow$ executor only, benchmark + stress; (D) LLM user vs.\ rule-based user on the benchmark subset. Each ablation reports the same metrics as Section 4.5. Fill Table~\ref{tab:ablations} with measured numbers; do not fill it with expected values.]
+
+\subsection{Statistical treatment [X: pending larger-N results]}
+At N=10 no population claim is made; the study is presented as a replicable protocol demonstration. For the larger-N results in Section 5.7, report Wilson score intervals for task success alongside point estimates, and state N for every figure. [X: insert intervals once E1/E2 results exist.]
+
+\section{Results}
+Table~\ref{tab:headline} reports the headline comparison (N=10: 6 benchmark, 2 stress, 2 replay); per-task outcomes are in Appendix~A.
+
+\begin{table}[t]
+\centering
+\caption{Benchmark vs.\ stress on the same system snapshot. Gap = absolute difference in task success (percentage points) versus stress. Latency is CPU-local wall time; inference cost is \$0 (local model).}
+\label{tab:headline}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Benchmark & Stress (proxy) & Replay \\
+\midrule
+Task success (\%) & 16.7 (1/6) & 0.0 (0/2) & 0.0 (0/2) \\
+Failure rate (\%) & 83.3 & 100.0 & 100.0 \\
+Mean turns & 12.0 & 9.0 & 6.5 \\
+Mean gen.\ tokens & 1093 & 733 & 645 \\
+Mean latency (s) & 1200.4 & 598.5 & 334.4 \\
+Gap (pp vs.\ stress) & 16.7 & 0 (ref) & 0.0 \\
+N (tasks) & 6 & 2 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Headline gap}
+Benchmark success overstates stress success by 16.7 percentage points on pooled tasks (within retail, 25.0 vs.\ 0\%, a 25.0-point gap), while replay reproduces stress within 0.0 points. Stress shows lower mean latency and tokens than benchmarks (598.5~s and 733 tokens vs.\ 1200.4~s and 1093 tokens), driven by the tighter 9-turn budget rather than by efficiency: every stress episode still exhausts its budget without succeeding. Retail benchmark latency is dominated by CPU inference at single-digit tokens/s and should not be compared to GPU-served deployments. Per suite, benchmark retail succeeds 1/4 (25.0\%) and benchmark airline 0/2 (0\%). The two paired retail tasks (ids 0--1, run under both regimes) move from 1.0 $\rightarrow$ 0.0 (task 0) and 0.0 $\rightarrow$ 0.0 (task 1) between benchmark and stress --- suggestive, at N=2, that stress faults turn a marginal success into a failure rather than merely slowing it down.
+
+\subsection{Per-suite breakdown}
+[X: expand this subsection with the larger-N per-suite table (Section 5.7) once E1/E2 results exist. At N=10 the per-suite numbers are: retail benchmark 1/4, airline benchmark 0/2, retail stress 0/2. Do not add per-suite numbers beyond these without data.]
+
+\subsection{Failure-mode analysis}
+Table~\ref{tab:failuremix} breaks failures down by taxonomy class. The dominant failure mode in every benchmark and stress run is cascading retries: 5/5 benchmark failures (100\%) and 2/2 stress failures (100\%) share this primary label, and replay shows 2/2 coordination breakdown (100\%). No benchmark or stress failure is primarily tool misuse, coordination breakdown, or context loss under the precedence rules --- though airline failures also average 7.5 tool-error observations per task, folded under cascading retries by precedence.
+
+\begin{table}[t]
+\centering
+\caption{Failure-mode share (\% of failures) by regime.}
+\label{tab:failuremix}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Failure mode & Benchmark (5) & Stress (2) & Replay (2) \\
+\midrule
+Cascading retries & 100.0 & 100.0 & 0.0 \\
+Context loss & 0.0 & 0.0 & 0.0 \\
+Coordination breakdown & 0.0 & 0.0 & 100.0 \\
+Tool misuse & 0.0 & 0.0 & 0.0 \\
+Other & 0.0 & 0.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Critic calibration}
+The critic returns FIX on all 10 episodes (including the one success), indicating an uncalibrated reviewer rather than a discriminating one. Treating a FIX verdict as a ``failure'' prediction, the counts reported in this paper give the confusion matrix in Table~\ref{tab:critic}: 9 true positives, 1 false positive, 0 false negatives, 0 true negatives. Precision is 90.0\%, recall 100\%, specificity 0\%, accuracy 90.0\% (misleading under class imbalance), F1 $\approx$ 0.947. The critic never says OK, so its high recall is trivial: it cannot discriminate success from failure. These figures are computed from the reported counts (10/10 FIX verdicts; 1 success in 10 tasks), not from new data. [X: at larger N (Section 5.7), recompute this table from the new runs; if the critic still never says OK, that strengthens the calibration claim.]
+
+\begin{table}[t]
+\centering
+\caption{Critic calibration, treating a FIX verdict as a ``failure'' prediction. Computed from the reported counts (10/10 FIX verdicts; 1 success in 10 tasks).}
+\label{tab:critic}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Reward $= 0$ (failure) & Reward $= 1$ (success) \\
+\midrule
+Critic FIX & 9 (TP) & 1 (FP) \\
+Critic OK & 0 (FN) & 0 (TN) \\
+\midrule
+Precision 90.0\% & Recall 100\% & Specificity 0.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Replay fidelity}
+Replay fidelity: replayed task success differs from stress by 0.0 pp, with reward agreement on 2/2 pairs but failure-label agreement on 0/2 pairs. Replay cost is 645 tokens and 334.4~s per task (mean); inference spend remains \$0 (local model). The replay labels diverge from their stress pairs: with scripted users the executor repeats less (0--1 re-issues vs.\ 4 under stress) and one replay ends early when its 2 logged utterances run out, so both replays fall through to the FIX-verdict rule.
+
+\subsection{Ablations [X: results pending]}
+[X: fill this subsection with the measured ablation results (Section 4.6) and Table~\ref{tab:ablations}. Report, for each ablation, task success, mean turns, mean tokens, and mean latency on the paired tasks, alongside the corresponding stress and benchmark numbers from Table~\ref{tab:headline}. Do not write conclusions about ablations before the numbers exist.]
+
+\begin{table}[t]
+\centering
+\caption{Ablation results on the paired tasks. [X: fill with measured numbers; do not fill with expected values.]}
+\label{tab:ablations}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & Success & Mean turns & Mean tokens & Mean latency (s) \\
+\midrule
+Stress, 9 turns (ref) & 0.0\% (0/2) & 9.0 & 733 & 598.5 \\
+Stress, 12 turns [X] & [X] & [X] & [X] & [X] \\
+Stress, $p=0.05$ [X] & [X] & [X] & [X] & [X] \\
+Stress, $p=0.30$ [X] & [X] & [X] & [X] & [X] \\
+No-critic, benchmark [X] & [X] & [X] & [X] & [X] \\
+No-critic, stress [X] & [X] & [X] & [X] & [X] \\
+LLM user, benchmark [X] & [X] & [X] & [X] & [X] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Larger-N results [X: results pending]}
+[X: fill this subsection with the E1/E2/E3 results: benchmark on retail ids 0--19 + airline ids 0--9, paired stress on the subset, replay with $k=3$ majority vote. Report the headline table in the same format as Table~\ref{tab:headline} plus Wilson score intervals for task success (Section 4.7), the per-suite breakdown, and the failure mix. State N for every figure. If the larger-N gap differs materially from the N=10 gap (16.7 pp pooled, 25.0 pp retail), say so plainly and discuss what changed.]
+
+\section{Discussion and Lessons}
+Three lessons generalize beyond this replication package.
+
+\subsection{Report stress metrics alongside benchmark scores}
+Benchmark scores are a starting point, not a forecast. On our snapshot the benchmark arm reports 16.7\% success at 1093 tokens/task while the stress arm measures 0\% at 733 tokens/task. Publishing both pairs --- with seeds, N, budgets, and the user-side disclosure --- lets readers judge transfer instead of assuming it.
+
+\subsection{Evaluate with logged traffic via replay}
+Replay exercises the same failure dynamics as stress: 2/2 reward agreement with its stress pairs, though the failure labels diverge (coordination breakdown under replay vs.\ cascading retries under stress), showing that outcome fidelity does not imply mechanism fidelity. Because replay runs in a sandbox on already-logged traffic with identical seeds, it adds only inference time rather than live risk, making it practical as a pre-release gate once the log corpus exists.
+
+\subsection{Design benchmarks around observed failure modes}
+Our data suggests three concrete benchmark-design proposals: (a) a retry-budget metric that fails episodes exceeding $k$ identical tool re-issues, since unbounded retries dominate our failure mass; (b) a flaky-tool split with seeded transient failures, which flipped a retail success to a failure in our paired comparison; and (c) a reviewer-calibration check reporting critic precision/recall against environment rewards, since our critic's 10/10 FIX rate shows reviewers can be systematically uncalibrated.
+
+\subsection{Implications for data-science agents}
+The tasks in this study are tool-use tasks over structured data stores: retail orders and airline bookings are database operations with verifiable state, and the official reward is a database-state comparison. That makes the protocol directly relevant to data-science agents, whose work is likewise sequences of operations over structured data with auditable outcomes. Three implications follow. First, trajectory-level evaluation --- not just final answers --- is what exposes retry cascades and reviewer miscalibration; data-science agent benchmarks should score trajectories, not only outputs. Second, reproducibility of agent analyses requires the full trace (tool calls, seeds, model version), not just the final artifact; our JSONL traces are the audit trail. Third, the stress ingredients used here (transient tool failures, latency, tight budgets) are the normal operating conditions of data pipelines, not edge cases --- an agent that cannot survive them on 10 tasks will not survive them on 10,000. [X: if the larger-N results (Section 5.7) change any of these claims, revise this subsection to match.]
+
+\section{Limitations and Threats to Validity}
+Our evidence is N=10 tasks on one open system, one 8B model, and two tau-bench suites in a single day; the size of the gap will vary elsewhere and no population claim is made. Success labels come from the official environment reward, not human review. The user side is rule-based, so absolute scores are not comparable to LLM-user runs. Failure labels are heuristic (documented, spot-checked) rather than adjudicated. Latency is CPU-local wall time and does not transfer to served deployments. Replay fidelity is bounded by nondeterministic sampling and single-run reporting. We claim correlation between regime and outcomes, not causation for any single design choice. Replication at larger N is needed and is directly supported by the released protocol. [X: update this section once the larger-N and ablation results exist --- in particular, state whether the larger N narrows or widens the gap, and whether any ablation overturns the ``faults, not budget'' reading of the stress effect.]
+
+\section{Conclusion}
+Benchmarks remain essential for initial evaluation, but they are insufficient for predicting deployment-like behavior: on our snapshot they overstate task success by 16.7 points and every failure collapses into retry loops that benchmarks neither penalize nor explain. Stress-traffic replay reproduces stress outcomes within 0.0 points on success (2/2 reward agreement) at local-inference cost, providing deployment evidence that benchmarks alone cannot. We urge the community to pair every agent-benchmark claim with stress metrics and replay-based evaluation, and we release the full apparatus to do so. Future work includes larger-N replication, a second model, and replay of live traffic once a deployment log corpus exists. [X: revise the conclusion's numbers if the larger-N results differ.]
+
+\section*{Reproducibility statement}
+We release the multi-agent system (masys/), benchmark adapters (bench/), stress and replay harness (stress/), experiment configs and runner (exps/, seeds fixed), the scoring script (analysis/score.py), and all N=10 JSONL traces (traces/). Pinned versions: tau\_bench 0.1.0, llama-cpp-python 0.3.38, Qwen3-8B Q4\_K\_M GGUF. Re-running exps/run\_suite.py followed by analysis/score.py regenerates every number in this paper.
+\textbf{[X: repo URL required — the Bridge paper states code and traces ``are released'', but no public repo link has been verified. Either insert the public repository URL here or soften this statement (e.g.\ ``released with this submission'') before submitting. Do not submit with a reproducibility claim that points nowhere.]}
+
+\begin{thebibliography}{9}
+\bibitem{swebench} Jimenez, C.E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., Narasimhan, K.: SWE-bench: Can Language Models Resolve Real-World GitHub Issues? In: International Conference on Learning Representations (ICLR) (2024)
+\bibitem{agentbench} Liu, X., Yu, H., Zhang, H., Jiang, Y., Mu, S., Cheng, W., Li, Y., Wang, Y., et al.: AgentBench: Evaluating LLMs as Agents. arXiv preprint arXiv:2308.03688 (2023)
+\bibitem{gaia} Mialon, G., Fourrier, C., Swift, C., Wolf, T., LeCun, Y., Scialom, T.: GAIA: A Benchmark for General AI Assistants. arXiv preprint arXiv:2311.12983 (2023)
+\bibitem{taubench} Yao, S., Chen, H., Yu, A., Narasimhan, K., et al.: tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv preprint arXiv:2406.12045 (2024)
+\bibitem{webarena} Zhou, S., Xu, F.F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., et al.: WebArena: A Realistic Web Environment for Building Autonomous Agents. arXiv preprint arXiv:2307.13854 (2023)
+\bibitem{bridge2026} Thiyagu, D.: From Agent Benchmarks to Deployment Evidence: A Reproducible Small-Scale Study with an Open Multi-Agent System. AAAI-27 Bridge Program, Bench-to-Evidence (B2) (2027), non-archival. OpenReview Submission \#37. [X: verify author-name spelling and venue line from the OpenReview page before submitting; cite in the third person.]
+% [X: additional related-work references for Section 2 — add here only after
+% verifying each on Semantic Scholar or the publisher page (authors, venue,
+% year, arXiv id). Do not add unverified citations.]
+\end{thebibliography}
+
+\appendix
+\section{Per-task outcomes}
+Table~\ref{tab:pertask} lists all N=10 tasks: regime, suite, id, reward, turns, agent generated tokens, wall seconds, primary failure label. All values are from the Bridge paper's Appendix A, verified against its reported means.
+
+\begin{table}[t]
+\centering
+\caption{All N=10 tasks: regime, suite, id, reward, turns, agent gen.\ tokens, wall seconds, primary failure label.}
+\label{tab:pertask}
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Regime & Suite & Id & Reward & Turns & Tokens & Sec & Label \\
+\midrule
+benchmark & retail & 0 & 1.0 & 12 & 1084 & 2771.1 & none \\
+benchmark & retail & 1 & 0.0 & 12 & 1060 & 918.2 & cascading\_retries \\
+benchmark & retail & 2 & 0.0 & 12 & 1024 & 427.3 & cascading\_retries \\
+benchmark & retail & 3 & 0.0 & 12 & 1050 & 2415.4 & cascading\_retries \\
+benchmark & airline & 0 & 0.0 & 12 & 1191 & 356.9 & cascading\_retries \\
+benchmark & airline & 1 & 0.0 & 12 & 1154 & 313.7 & cascading\_retries \\
+stress & retail & 0 & 0.0 & 9 & 726 & 630.3 & cascading\_retries \\
+stress & retail & 1 & 0.0 & 9 & 741 & 566.6 & cascading\_retries \\
+replay & retail & 0 & 0.0 & 4 & 496 & 235.8 & coordination\_breakdown \\
+replay & retail & 1 & 0.0 & 9 & 794 & 432.9 & coordination\_breakdown \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Prompt templates and ablation tables [X]}
+[X: insert the planner prompt template, the executor ReAct format string, and the critic rubric verbatim from the system's code, so a replication can reuse them exactly. Insert the ablation result tables (Section 5.6) and larger-N per-task table (Section 5.7) here once the experiments are run.]
+
+\end{document}

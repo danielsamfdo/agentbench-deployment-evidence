@@ -56,13 +56,16 @@ def trace_error_obs(trace_path: str | None) -> tuple[int, int]:
 
 
 def classify(record: dict, trace_path: str | None = None) -> str:
-    if record.get("reward", 0) >= 1.0:
+    if record.get("verdict") == "CRASH":
+        # Env-construction failure before the task started (no agent behavior).
+        return "crash"
+    if (record.get("reward", 0) or 0) >= 1.0:
         return "none"
-    rep = record.get("repeated_actions", 0)
-    terr = record.get("tool_errors", 0)
+    rep = record.get("repeated_actions", 0) or 0
+    terr = record.get("tool_errors", 0) or 0
     if trace_path:
         terr = max(terr, trace_error_obs(trace_path)[0])
-    truncs = record.get("history_truncations", 0)
+    truncs = record.get("history_truncations", 0) or 0
     if rep >= 2:
         return "cascading_retries"
     if terr >= 2:
@@ -89,10 +92,10 @@ def summarize(records: list[dict]) -> dict:
         n = len(rs)
         succ = sum(1 for r in rs if r.get("reward", 0) >= 1.0)
         labels = Counter(classify(r, r.get("trace")) for r in rs if r.get("reward", 0) < 1.0)
-        turns = [r.get("steps_count", 0) for r in rs]
-        toks = [r.get("gen_tokens", 0) for r in rs]
-        secs = [r.get("wall_seconds", 0) for r in rs]
-        errs = [max(r.get("tool_errors", 0), trace_error_obs(r.get("trace"))[0]) for r in rs]
+        turns = [r.get("steps_count", 0) or 0 for r in rs]
+        toks = [r.get("gen_tokens", 0) or 0 for r in rs]
+        secs = [r.get("wall_seconds", 0) or 0 for r in rs]
+        errs = [max(r.get("tool_errors", 0) or 0, trace_error_obs(r.get("trace"))[0]) for r in rs]
         out[f"{regime}/{suite}"] = {
             "n": n, "success": succ, "success_rate": pct(succ, n),
             "mean_turns": round(sum(turns) / n, 1) if n else 0,

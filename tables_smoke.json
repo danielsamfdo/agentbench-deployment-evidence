@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "benchmark/retail": {
+   "n": 1,
+   "success": 0,
+   "success_rate": 0.0,
+   "mean_turns": 3.0,
+   "mean_gen_tokens": 397,
+   "mean_seconds": 181.6,
+   "mean_tool_error_obs": 0.0,
+   "failures": 1,
+   "failure_mix": {
+    "coordination_breakdown": 1
+   }
+  }
+ },
+ "fidelity": {
+  "pairs": 0,
+  "reward_agreement": 0,
+  "reward_agreement_rate": 0.0,
+  "label_agreement": 0,
+  "label_agreement_rate": 0.0
+ },
+ "records": [
+  {
+   "regime": "benchmark",
+   "suite": "retail",
+   "task_id": 0,
+   "reward": 0.0,
+   "done": false,
+   "verdict": "FIX",
+   "steps_count": 3,
+   "user_turns": 1,
+   "format_errors": 0,
+   "tool_errors": 0,
+   "tool_error_obs": 0,
+   "repeated_actions": 0,
+   "history_truncations": 0,
+   "gen_tokens": 397,
+   "llm_calls": 5,
+   "wall_seconds": 181.6,
+   "faults": null,
+   "label": "coordination_breakdown"
+  }
+ ]
+}

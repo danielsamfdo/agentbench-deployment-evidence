@@ -1,0 +1,105 @@
+=== 2026-12-02T23:22:25Z CHAIN START (e1..e7) ===
+=== 2026-12-02T23:22:25Z START e1 ===
+=== 2026-12-03T03:44:36Z END e1 rc=0 ===
+--- e1 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+benchmark/airline: n=10 sr=0.0% turns=10.5 tok=978 s=695.3 err=0.5 mix={'cascading_retries': 8, 'coordination_breakdown': 1, 'crash': 1}
+benchmark/retail: n=20 sr=20.0% turns=11.2 tok=1058 s=437.9 err=0.2 mix={'cascading_retries': 14, 'crash': 1, 'coordination_breakdown': 1}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e1 splits ---
+## records=records_e1.jsonl
+## overall: n=30 sr=13.3% turns=10.9 tok=1032 s=523.7 mix={'cascading_retries': 22, 'crash': 2, 'coordination_breakdown': 2}
+## suite=airline: n=10 sr=0.0% turns=10.5 tok=978 s=695.3 mix={'cascading_retries': 8, 'coordination_breakdown': 1, 'crash': 1}
+## suite=retail: n=20 sr=20.0% turns=11.2 tok=1059 s=437.9 mix={'cascading_retries': 14, 'crash': 1, 'coordination_breakdown': 1}
+=== 2026-12-03T03:44:37Z START e2 ===
+=== 2026-12-03T05:10:11Z END e2 rc=0 ===
+--- e2 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+stress/airline: n=5 sr=0.0% turns=7.8 tok=735 s=263.4 err=1.2 mix={'cascading_retries': 4, 'coordination_breakdown': 1}
+stress/retail: n=10 sr=0.0% turns=9.0 tok=842 s=380.3 err=0.4 mix={'coordination_breakdown': 2, 'cascading_retries': 8}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e2 splits ---
+## records=records_e2.jsonl
+## overall: n=15 sr=0.0% turns=8.6 tok=807 s=341.4 mix={'coordination_breakdown': 3, 'cascading_retries': 12}
+## suite=airline: n=5 sr=0.0% turns=7.8 tok=735 s=263.4 mix={'cascading_retries': 4, 'coordination_breakdown': 1}
+## suite=retail: n=10 sr=0.0% turns=9.0 tok=843 s=380.3 mix={'coordination_breakdown': 2, 'cascading_retries': 8}
+## p=0.15: n=15 sr=0.0% turns=8.6 tok=807 s=341.4 mix={'coordination_breakdown': 3, 'cascading_retries': 12}
+=== 2026-12-03T05:10:11Z START e3 ===
+=== 2026-12-03T05:10:13Z END e3 rc=2 ===
+CHAIN STOPPED at e3 rc=2 (see logs/e3.log)
+=== 2026-12-03T05:11:21Z CHAIN START (e3 e4 e5 e6 e7) ===
+=== 2026-12-03T05:11:21Z START e3 ===
+=== 2026-12-03T09:34:21Z END e3 rc=0 ===
+--- e3 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+replay/airline: n=15 sr=0.0% turns=7.2 tok=731 s=267.5 err=1.1 mix={'cascading_retries': 10, 'coordination_breakdown': 5}
+replay/retail: n=30 sr=0.0% turns=8.6 tok=825 s=391.6 err=0.5 mix={'coordination_breakdown': 6, 'cascading_retries': 23, 'tool_misuse': 1}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e3 splits ---
+## records=records_e3.jsonl
+## overall: n=45 sr=0.0% turns=8.2 tok=795 s=350.2 mix={'coordination_breakdown': 11, 'cascading_retries': 33, 'tool_misuse': 1}
+## suite=airline: n=15 sr=0.0% turns=7.2 tok=732 s=267.5 mix={'cascading_retries': 10, 'coordination_breakdown': 5}
+## suite=retail: n=30 sr=0.0% turns=8.6 tok=826 s=391.6 mix={'coordination_breakdown': 6, 'cascading_retries': 23, 'tool_misuse': 1}
+## rep=1: n=15 sr=0.0% turns=8.6 tok=807 s=354.5 mix={'coordination_breakdown': 3, 'cascading_retries': 12}
+## rep=2: n=15 sr=0.0% turns=8.2 tok=810 s=341.9 mix={'coordination_breakdown': 4, 'cascading_retries': 11}
+## rep=3: n=15 sr=0.0% turns=7.7 tok=767 s=354.4 mix={'tool_misuse': 1, 'coordination_breakdown': 4, 'cascading_retries': 10}
+## p=0.15: n=45 sr=0.0% turns=8.2 tok=795 s=350.2 mix={'coordination_breakdown': 11, 'cascading_retries': 33, 'tool_misuse': 1}
+=== 2026-12-03T09:34:21Z START e4 ===
+=== 2026-12-03T11:18:28Z END e4 rc=0 ===
+--- e4 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+stress/airline: n=5 sr=0.0% turns=12.0 tok=1175 s=340.7 err=1.6 mix={'cascading_retries': 5}
+stress/retail: n=10 sr=10.0% turns=12.0 tok=1103 s=453.0 err=0.4 mix={'cascading_retries': 9}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e4 splits ---
+## records=records_e4.jsonl
+## overall: n=15 sr=6.7% turns=12.0 tok=1127 s=415.5 mix={'cascading_retries': 14}
+## suite=airline: n=5 sr=0.0% turns=12.0 tok=1176 s=340.7 mix={'cascading_retries': 5}
+## suite=retail: n=10 sr=10.0% turns=12.0 tok=1103 s=453.0 mix={'cascading_retries': 9}
+## p=0.15: n=15 sr=6.7% turns=12.0 tok=1127 s=415.5 mix={'cascading_retries': 14}
+=== 2026-12-03T11:18:29Z START e5 ===
+=== 2026-12-03T15:21:06Z END e5 rc=0 ===
+--- e5 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+stress/airline: n=15 sr=0.0% turns=8.6 tok=868 s=300.9 err=0.7 mix={'cascading_retries': 12, 'coordination_breakdown': 3}
+stress/retail: n=30 sr=0.0% turns=8.7 tok=845 s=334.4 err=0.3 mix={'coordination_breakdown': 6, 'cascading_retries': 23, 'crash': 1}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e5 splits ---
+## records=records_e5.jsonl
+## overall: n=45 sr=0.0% turns=8.7 tok=853 s=323.2 mix={'coordination_breakdown': 9, 'cascading_retries': 35, 'crash': 1}
+## suite=airline: n=15 sr=0.0% turns=8.6 tok=868 s=300.9 mix={'cascading_retries': 12, 'coordination_breakdown': 3}
+## suite=retail: n=30 sr=0.0% turns=8.7 tok=846 s=334.4 mix={'coordination_breakdown': 6, 'cascading_retries': 23, 'crash': 1}
+## p=0.05: n=15 sr=0.0% turns=8.0 tok=777 s=315.4 mix={'coordination_breakdown': 4, 'cascading_retries': 10, 'crash': 1}
+## p=0.15: n=15 sr=0.0% turns=9.0 tok=888 s=320.0 mix={'coordination_breakdown': 2, 'cascading_retries': 13}
+## p=0.3: n=15 sr=0.0% turns=9.0 tok=894 s=334.3 mix={'coordination_breakdown': 3, 'cascading_retries': 12}
+=== 2026-12-03T15:21:06Z START e6 ===
+=== 2026-12-03T17:54:17Z END e6 rc=0 ===
+--- e6 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+benchmark/airline: n=5 sr=0.0% turns=9.6 tok=779 s=198.2 err=2.4 mix={'cascading_retries': 4, 'crash': 1}
+benchmark/retail: n=10 sr=10.0% turns=12.0 tok=1092 s=383.0 err=0.4 mix={'tool_misuse': 1, 'cascading_retries': 8}
+stress/airline: n=5 sr=0.0% turns=9.0 tok=854 s=270.4 err=1.2 mix={'cascading_retries': 5}
+stress/retail: n=10 sr=0.0% turns=9.0 tok=834 s=300.2 err=0.5 mix={'other': 3, 'cascading_retries': 7}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e6 splits ---
+## records=records_e6.jsonl
+## overall: n=30 sr=3.3% turns=10.1 tok=915 s=305.8 mix={'tool_misuse': 1, 'cascading_retries': 24, 'crash': 1, 'other': 3}
+## suite=airline: n=10 sr=0.0% turns=9.3 tok=817 s=234.3 mix={'cascading_retries': 9, 'crash': 1}
+## suite=retail: n=20 sr=5.0% turns=10.5 tok=964 s=341.6 mix={'tool_misuse': 1, 'cascading_retries': 15, 'other': 3}
+## p=0.15: n=15 sr=0.0% turns=9.0 tok=841 s=290.3 mix={'other': 3, 'cascading_retries': 12}
+## p=None: n=15 sr=6.7% turns=11.2 tok=988 s=321.4 mix={'tool_misuse': 1, 'cascading_retries': 12, 'crash': 1}
+## regime=benchmark: n=15 sr=6.7% turns=11.2 tok=988 s=321.4 mix={'tool_misuse': 1, 'cascading_retries': 12, 'crash': 1}
+## regime=stress: n=15 sr=0.0% turns=9.0 tok=841 s=290.3 mix={'other': 3, 'cascading_retries': 12}
+=== 2026-12-03T17:54:17Z START e7 ===
+=== 2026-12-03T23:53:23Z END e7 rc=0 ===
+--- e7 score.py ---
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+benchmark/airline: n=5 sr=0.0% turns=12.0 tok=1540 s=770.4 err=3.6 mix={'coordination_breakdown': 2, 'cascading_retries': 3}
+benchmark/retail: n=10 sr=0.0% turns=12.0 tok=1566 s=1767.4 err=3.0 mix={'tool_misuse': 1, 'cascading_retries': 7, 'coordination_breakdown': 2}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}
+--- e7 splits ---
+## records=records_e7.jsonl
+## overall: n=15 sr=0.0% turns=12.0 tok=1558 s=1435.1 mix={'tool_misuse': 1, 'cascading_retries': 10, 'coordination_breakdown': 4}
+## suite=airline: n=5 sr=0.0% turns=12.0 tok=1540 s=770.4 mix={'coordination_breakdown': 2, 'cascading_retries': 3}
+## suite=retail: n=10 sr=0.0% turns=12.0 tok=1566 s=1767.4 mix={'tool_misuse': 1, 'cascading_retries': 7, 'coordination_breakdown': 2}
+=== 2026-12-03T23:53:23Z CHAIN ALL DONE ===

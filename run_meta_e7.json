@@ -1,0 +1,13 @@
+{
+ "exp": "e7",
+ "desc": "LLM user: benchmark on E2 tasks with React LLM user (N=15)",
+ "model": "/Users/tn_family/.cache/huggingface/hub/models--Qwen--Qwen3-8B-GGUF/snapshots/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+ "ntasks": 15,
+ "n_ctx": 8192,
+ "n_threads": 8,
+ "seed_base": 20261130,
+ "p_fail_default": 0.15,
+ "latency_ms": 800,
+ "git_rev": "41d89e2",
+ "started": "2026-12-03T09:54:19"
+}

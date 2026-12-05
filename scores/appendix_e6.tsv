@@ -1,0 +1,39 @@
+run	regime	suite	id	rep	p	reward	turns	tokens	sec	label
+e6	benchmark	airline	0	0	None	0.0	12	1344	303.5	cascading_retries
+e6	benchmark	airline	1	0	None	0.0	12	868	226.6	cascading_retries
+e6	benchmark	airline	2	0	None	0.0	12	692	211.7	cascading_retries
+e6	benchmark	airline	3	0	None	0.0	12	995	249.3	cascading_retries
+e6	benchmark	airline	4	0	None	0.0	12	1023	321.7	cascading_retries
+e6	benchmark	retail	0	0	None	1.0	12	1039	909.6	none
+e6	benchmark	retail	1	0	None	0.0	12	1254	368.7	tool_misuse
+e6	benchmark	retail	2	0	None	0.0	12	987	321.7	cascading_retries
+e6	benchmark	retail	3	0	None	0.0	12	1107	304.7	cascading_retries
+e6	benchmark	retail	4	0	None	0.0	12	941	375.6	cascading_retries
+e6	benchmark	retail	5	0	None	0.0	12	1207	334.7	cascading_retries
+e6	benchmark	retail	6	0	None	0.0	12	1032	268.4	cascading_retries
+e6	benchmark	retail	7	0	None	0.0	12	1267	338.3	cascading_retries
+e6	benchmark	retail	8	0	None	0.0	12	1140	319.1	cascading_retries
+e6	benchmark	retail	9	0	None	0.0	12	954	289.0	cascading_retries
+e6	stress	airline	0	0	0.15	0.0	9	958	255.8	cascading_retries
+e6	stress	airline	1	0	0.15	0.0	9	763	250.8	cascading_retries
+e6	stress	airline	2	0	0.15	0.0	9	918	276.0	cascading_retries
+e6	stress	airline	3	0	0.15	0.0	9	799	265.3	cascading_retries
+e6	stress	airline	4	0	0.15	0.0	9	832	304.3	cascading_retries
+e6	stress	retail	0	0	0.15	0.0	9	817	345.5	other
+e6	stress	retail	1	0	0.15	0.0	9	926	362.7	cascading_retries
+e6	stress	retail	2	0	0.15	0.0	9	963	270.9	other
+e6	stress	retail	3	0	0.15	0.0	9	790	265.7	other
+e6	stress	retail	4	0	0.15	0.0	9	841	264.4	cascading_retries
+e6	stress	retail	5	0	0.15	0.0	9	943	344.7	cascading_retries
+e6	stress	retail	6	0	0.15	0.0	9	712	295.9	cascading_retries
+e6	stress	retail	7	0	0.15	0.0	9	866	315.4	cascading_retries
+e6	stress	retail	8	0	0.15	0.0	9	745	263.9	cascading_retries
+e6	stress	retail	9	0	0.15	0.0	9	745	272.9	cascading_retries
+## records=records_e6.jsonl
+## overall: n=30 sr=3.3% turns=10.5 tok=949 s=316.6 mix={'tool_misuse': 1, 'cascading_retries': 25, 'other': 3}
+## suite=airline: n=10 sr=0.0% turns=10.5 tok=919 s=266.5 mix={'cascading_retries': 10}
+## suite=retail: n=20 sr=5.0% turns=10.5 tok=964 s=341.6 mix={'tool_misuse': 1, 'cascading_retries': 15, 'other': 3}
+## p=0.15: n=15 sr=0.0% turns=9.0 tok=841 s=290.3 mix={'other': 3, 'cascading_retries': 12}
+## p=None: n=15 sr=6.7% turns=12.0 tok=1057 s=342.8 mix={'tool_misuse': 1, 'cascading_retries': 13}
+## regime=benchmark: n=15 sr=6.7% turns=12.0 tok=1057 s=342.8 mix={'tool_misuse': 1, 'cascading_retries': 13}
+## regime=stress: n=15 sr=0.0% turns=9.0 tok=841 s=290.3 mix={'other': 3, 'cascading_retries': 12}

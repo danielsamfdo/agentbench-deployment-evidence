@@ -1,0 +1,20 @@
+run	regime	suite	id	rep	p	reward	turns	tokens	sec	label
+e7	benchmark	airline	0	0	None	0.0	12	1484	750.6	coordination_breakdown
+e7	benchmark	airline	1	0	None	0.0	12	1391	848.5	cascading_retries
+e7	benchmark	airline	2	0	None	0.0	12	1742	708.5	cascading_retries
+e7	benchmark	airline	3	0	None	0.0	12	1431	518.4	cascading_retries
+e7	benchmark	airline	4	0	None	0.0	12	1654	1026.0	coordination_breakdown
+e7	benchmark	retail	0	0	None	0.0	12	1617	1174.1	tool_misuse
+e7	benchmark	retail	1	0	None	0.0	12	1582	1043.8	cascading_retries
+e7	benchmark	retail	2	0	None	0.0	12	2157	1782.5	coordination_breakdown
+e7	benchmark	retail	3	0	None	0.0	12	1555	877.6	cascading_retries
+e7	benchmark	retail	4	0	None	0.0	12	1390	2406.5	coordination_breakdown
+e7	benchmark	retail	5	0	None	0.0	12	1129	6064.1	cascading_retries
+e7	benchmark	retail	6	0	None	0.0	12	1936	1231.0	cascading_retries
+e7	benchmark	retail	7	0	None	0.0	12	1499	1281.7	cascading_retries
+e7	benchmark	retail	8	0	None	0.0	12	1102	751.6	cascading_retries
+e7	benchmark	retail	9	0	None	0.0	12	1695	1061.0	cascading_retries
+## records=records_e7.jsonl
+## overall: n=15 sr=0.0% turns=12.0 tok=1558 s=1435.1 mix={'tool_misuse': 1, 'cascading_retries': 10, 'coordination_breakdown': 4}
+## suite=airline: n=5 sr=0.0% turns=12.0 tok=1540 s=770.4 mix={'coordination_breakdown': 2, 'cascading_retries': 3}
+## suite=retail: n=10 sr=0.0% turns=12.0 tok=1566 s=1767.4 mix={'tool_misuse': 1, 'cascading_retries': 7, 'coordination_breakdown': 2}

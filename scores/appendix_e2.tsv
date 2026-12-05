@@ -1,0 +1,21 @@
+run	regime	suite	id	rep	p	reward	turns	tokens	sec	label
+e2	stress	airline	0	0	0.15	0.0	9	1048	304.4	cascading_retries
+e2	stress	airline	1	0	0.15	0.0	9	735	295.2	cascading_retries
+e2	stress	airline	2	0	0.15	0.0	3	365	203.3	coordination_breakdown
+e2	stress	airline	3	0	0.15	0.0	9	821	260.7	cascading_retries
+e2	stress	airline	4	0	0.15	0.0	9	708	253.5	cascading_retries
+e2	stress	retail	0	0	0.15	0.0	9	744	547.9	coordination_breakdown
+e2	stress	retail	1	0	0.15	0.0	9	762	559.5	cascading_retries
+e2	stress	retail	2	0	0.15	0.0	9	781	421.7	cascading_retries
+e2	stress	retail	3	0	0.15	0.0	9	777	361.3	cascading_retries
+e2	stress	retail	4	0	0.15	0.0	9	903	316.6	cascading_retries
+e2	stress	retail	5	0	0.15	0.0	9	1126	360.6	cascading_retries
+e2	stress	retail	6	0	0.15	0.0	9	760	295.6	cascading_retries
+e2	stress	retail	7	0	0.15	0.0	9	804	288.6	cascading_retries
+e2	stress	retail	8	0	0.15	0.0	9	805	308.3	cascading_retries
+e2	stress	retail	9	0	0.15	0.0	9	965	343.2	coordination_breakdown
+## records=records_e2.jsonl
+## overall: n=15 sr=0.0% turns=8.6 tok=807 s=341.4 mix={'coordination_breakdown': 3, 'cascading_retries': 12}
+## suite=airline: n=5 sr=0.0% turns=7.8 tok=735 s=263.4 mix={'cascading_retries': 4, 'coordination_breakdown': 1}
+## suite=retail: n=10 sr=0.0% turns=9.0 tok=843 s=380.3 mix={'coordination_breakdown': 2, 'cascading_retries': 8}
+## p=0.15: n=15 sr=0.0% turns=8.6 tok=807 s=341.4 mix={'coordination_breakdown': 3, 'cascading_retries': 12}

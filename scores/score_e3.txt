@@ -1,0 +1,4 @@
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+replay/airline: n=15 sr=0.0% turns=7.2 tok=731 s=267.5 err=1.1 mix={'cascading_retries': 10, 'coordination_breakdown': 5}
+replay/retail: n=30 sr=0.0% turns=8.6 tok=825 s=391.6 err=0.5 mix={'coordination_breakdown': 6, 'cascading_retries': 23, 'tool_misuse': 1}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}

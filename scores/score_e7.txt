@@ -1,0 +1,4 @@
+## regime/suite: n, success%, turns, gen_tok, secs, err_obs, failure mix
+benchmark/airline: n=5 sr=0.0% turns=12.0 tok=1540 s=770.4 err=3.6 mix={'coordination_breakdown': 2, 'cascading_retries': 3}
+benchmark/retail: n=10 sr=0.0% turns=12.0 tok=1566 s=1767.4 err=3.0 mix={'tool_misuse': 1, 'cascading_retries': 7, 'coordination_breakdown': 2}
+## replay fidelity: {"pairs": 0, "reward_agreement": 0, "reward_agreement_rate": 0.0, "label_agreement": 0, "label_agreement_rate": 0.0}

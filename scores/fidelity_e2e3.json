@@ -1,0 +1,30 @@
+{
+ "rep1": {
+  "pairs": 15,
+  "reward_agreement": 15,
+  "reward_agreement_rate": 100.0,
+  "label_agreement": 15,
+  "label_agreement_rate": 100.0
+ },
+ "rep2": {
+  "pairs": 15,
+  "reward_agreement": 15,
+  "reward_agreement_rate": 100.0,
+  "label_agreement": 12,
+  "label_agreement_rate": 80.0
+ },
+ "rep3": {
+  "pairs": 15,
+  "reward_agreement": 15,
+  "reward_agreement_rate": 100.0,
+  "label_agreement": 10,
+  "label_agreement_rate": 66.7
+ },
+ "pooled": {
+  "pairs": 45,
+  "reward_agreement": 45,
+  "reward_agreement_rate": 100.0,
+  "label_agreement": 37,
+  "label_agreement_rate": 82.2
+ }
+}

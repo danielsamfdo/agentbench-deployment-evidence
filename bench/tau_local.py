@@ -158,15 +158,22 @@ def tau_execute(env, task_brief: str, tools_text: str, llm, trace,
 
 
 def run_tau_task(env_name: str, split: str, task_id: int, llm, trace,
-                 max_turns: int = 12, env_wrap=None, user_override=None) -> dict:
+                 max_turns: int = 12, env_wrap=None, user_override=None,
+                 critic_enabled: bool = True, llm_user: bool = False) -> dict:
     t0 = time.time()
     gen0, calls0 = llm.gen_tokens, llm.calls
     # TemplateUser is the default user side (deterministic, faithful). The LLM
     # user shim remains available for ablations but is not used: the local 8B
     # model proved unable to play the user role faithfully (task inversion).
-    env = get_env(env_name, user_strategy="human", user_model="unused",
-                  task_split=split)
-    env.user = TemplateUser() if user_override is None else user_override
+    if llm_user and user_override is None:
+        # PAKDD E7 ablation: tau-bench's stock React LLM user; its litellm
+        # completions are routed to the local model by install_user_shim.
+        env = get_env(env_name, user_strategy="react", user_model="unused",
+                      task_split=split, user_provider="local")
+    else:
+        env = get_env(env_name, user_strategy="human", user_model="unused",
+                      task_split=split)
+        env.user = TemplateUser() if user_override is None else user_override
     if env_wrap is not None:
         env = env_wrap(env)
     first = env.reset(task_index=task_id)
@@ -182,7 +189,12 @@ def run_tau_task(env_name: str, split: str, task_id: int, llm, trace,
     trace.event(type="handoff", frm="planner", to="executor")
     result = tau_execute(env, brief, tools_text, llm, trace, max_turns=max_turns)
     trace.event(type="handoff", frm="executor", to="critic")
-    verdict, note = critique(brief, plan, result, tools_ns, llm, trace)
+    if critic_enabled:
+        verdict, note = critique(brief, plan, result, tools_ns, llm, trace)
+    else:
+        # PAKDD E6 ablation: planner -> executor only, no critic review.
+        verdict, note = "SKIPPED", "no-critic ablation"
+        trace.event(type="critique_skipped", agent="critic")
     if not result["done"]:
         try:
             result["reward"] = float(env.calculate_reward().reward)

@@ -1,0 +1,21 @@
+run	regime	suite	id	rep	p	reward	turns	tokens	sec	label
+e4	stress	airline	0	0	0.15	0.0	12	1187	335.9	cascading_retries
+e4	stress	airline	1	0	0.15	0.0	12	1244	360.2	cascading_retries
+e4	stress	airline	2	0	0.15	0.0	12	1250	352.8	cascading_retries
+e4	stress	airline	3	0	0.15	0.0	12	966	285.4	cascading_retries
+e4	stress	airline	4	0	0.15	0.0	12	1231	369.0	cascading_retries
+e4	stress	retail	0	0	0.15	1.0	12	1084	1015.2	none
+e4	stress	retail	1	0	0.15	0.0	12	1286	480.8	cascading_retries
+e4	stress	retail	2	0	0.15	0.0	12	1024	449.9	cascading_retries
+e4	stress	retail	3	0	0.15	0.0	12	1067	390.3	cascading_retries
+e4	stress	retail	4	0	0.15	0.0	12	1110	369.6	cascading_retries
+e4	stress	retail	5	0	0.15	0.0	12	1451	428.6	cascading_retries
+e4	stress	retail	6	0	0.15	0.0	12	1018	368.8	cascading_retries
+e4	stress	retail	7	0	0.15	0.0	12	1001	353.0	cascading_retries
+e4	stress	retail	8	0	0.15	0.0	12	955	345.0	cascading_retries
+e4	stress	retail	9	0	0.15	0.0	12	1035	328.4	cascading_retries
+## records=records_e4.jsonl
+## overall: n=15 sr=6.7% turns=12.0 tok=1127 s=415.5 mix={'cascading_retries': 14}
+## suite=airline: n=5 sr=0.0% turns=12.0 tok=1176 s=340.7 mix={'cascading_retries': 5}
+## suite=retail: n=10 sr=10.0% turns=12.0 tok=1103 s=453.0 mix={'cascading_retries': 9}
+## p=0.15: n=15 sr=6.7% turns=12.0 tok=1127 s=415.5 mix={'cascading_retries': 14}
